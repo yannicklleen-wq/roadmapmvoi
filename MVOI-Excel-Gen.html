@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MVOI Planning - Excel Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 40px 20px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af 0%, #0c4a6e 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #0c4a6e;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #1e40af;
+            padding-bottom: 10px;
+        }
+
+        .date-input-group {
+            display: flex;
+            gap: 20px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: #0c4a6e;
+            font-size: 0.95em;
+        }
+
+        .input-group input {
+            padding: 12px;
+            border: 2px solid #1e40af;
+            border-radius: 6px;
+            font-size: 1em;
+            width: 250px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #0c4a6e;
+            box-shadow: 0 0 8px rgba(15, 23, 42, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background: #1e40af;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0c4a6e;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+        }
+
+        .btn-success {
+            background: #10B981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-info {
+            background: #0284c7;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #0369a1;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+        }
+
+        .info-message {
+            background: #dbeafe;
+            border-left: 4px solid #0284c7;
+            padding: 16px;
+            border-radius: 6px;
+            color: #0c4a6e;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            border-left: 4px solid #10B981;
+            padding: 16px;
+            border-radius: 6px;
+            color: #166534;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message {
+            background: #fee2e2;
+            border-left: 4px solid #dc2626;
+            padding: 16px;
+            border-radius: 6px;
+            color: #991b1b;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .preview-table thead {
+            background: linear-gradient(135deg, #1e40af 0%, #0c4a6e 100%);
+            color: white;
+        }
+
+        .preview-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .preview-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.9em;
+        }
+
+        .preview-table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .preview-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .t-value {
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            color: #1e40af;
+        }
+
+        .phase-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.75em;
+            text-align: center;
+        }
+
+        .phase-0 { background-color: #9CA3AF; }
+        .phase-1 { background-color: #3B82F6; }
+        .phase-2 { background-color: #F97316; }
+        .phase-3 { background-color: #A855F7; }
+        .phase-4 { background-color: #10B981; }
+        .phase-5 { background-color: #EF4444; }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            font-weight: 600;
+        }
+
+        .tag-critical {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .tag-optional {
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .tag-annotation {
+            background-color: #dbeafe;
+            color: #0c4a6e;
+            border: 1px solid #bae6fd;
+        }
+
+        .footer-note {
+            background: #f8fafc;
+            border-left: 4px solid #64748b;
+            padding: 16px;
+            border-radius: 6px;
+            color: #475569;
+            font-size: 0.9em;
+            margin-top: 30px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .date-input-group {
+                flex-direction: column;
+            }
+
+            .input-group input {
+                width: 100%;
+            }
+
+            .button-group {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .preview-table {
+                font-size: 0.8em;
+            }
+
+            .preview-table th,
+            .preview-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 MVOI Planning Excel Generator</h1>
+            <p>Genereer direct een werkbaar Excel bestand met je planning</p>
+        </div>
+
+        <div class="content">
+            <div class="section">
+                <h2>📅 Stap 1: Voer de MR-Datum In</h2>
+                <div class="date-input-group">
+                    <div class="input-group">
+                        <label for="mrDate">Datum Ministerraad (T=0) - Vrijdag 🔴</label>
+                        <input type="date" id="mrDate">
+                    </div>
+                    <div class="button-group">
+                        <button class="btn btn-primary" onclick="generatePreview()">✅ Preview Genereren</button>
+                        <button class="btn btn-success" onclick="downloadExcel()">📊 Excel Downloaden</button>
+                    </div>
+                </div>
+
+                <div class="error-message" id="errorMessage"></div>
+                <div class="success-message" id="successMessage"></div>
+
+                <div class="info-message">
+                    💡 <strong>Tip:</strong> Voer een vrijdagdatum in (de MR-datum). Het Excel bestand bevat alle planning-stappen met automatisch berekende datums. Je kunt het bestand daarna zelf nog aanpassen.
+                </div>
+            </div>
+
+            <div class="section" id="previewSection" style="display: none;">
+                <h2>👀 Preview van je Planning</h2>
+                <table class="preview-table" id="previewTable">
+                    <thead>
+                        <tr>
+                            <th>T-waarde</th>
+                            <th>Datum</th>
+                            <th>Dag</th>
+                            <th>Fase</th>
+                            <th>Type</th>
+                            <th>Activiteit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="previewBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="footer-note">
+                <strong>ℹ️ Wat krijg je:</strong><br>
+                ✅ Compleet Excel bestand met alle planning-stappen<br>
+                ✅ Automatisch berekende datums op basis van T-waarden<br>
+                ✅ Fasekleuring en type-informatie<br>
+                ✅ Voetnoten sectie met alle opmerkingen<br>
+                ✅ Klaar om aan te passen en te delen
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check if XLSX library is loaded
+        window.addEventListener('load', function() {
+            if (typeof XLSX === 'undefined') {
+                console.error('XLSX library not loaded properly. Trying fallback...');
+                // Try loading from alternative CDN
+                const script = document.createElement('script');
+                script.src = 'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js';
+                document.head.appendChild(script);
+            }
+        });
+
+        // Timeline data structure
+        const timelineData = [
+            { tValue: -101, description: "Staf Stas (oud) bespreken 95% versie", type: "critical", phase: 1, footnote: null },
+            { tValue: -94, description: "Oplegger + 95% versie af t.b.v. Stas2", type: "critical", phase: 1, footnote: null },
+            { tValue: -94, description: "Verwerken commentaar Stas in 95% versie (oud)", type: "critical", phase: 1, footnote: null },
+            { tValue: -87, description: "Staf Stas 2 (Nieuwe Stas op vlieghoogte)", type: "critical", phase: 1, footnote: 5 },
+            { tValue: -73, description: "Nota Stas2 met verwerkte wijzigingen (optioneel)", type: "optional", phase: 2, footnote: null },
+            { tValue: -73, description: "Verwerken wijzigingen 95% versie n.a.v. commentaar Stas2 (optioneel)", type: "optional", phase: 2, footnote: null },
+            { tValue: -66, description: "Bestuurlijk Overleg (BO) met koepels medeoverheden + BZK", type: "critical", phase: 2, footnote: 4 },
+            { tValue: -66, description: "Aanleveren annotatie BO (bijzonderheden, vragen, reacties)", type: "annotation", phase: 2, footnote: null },
+            { tValue: -45, description: "Wijzigingen 95% versie verwerken n.a.v. BO-commentaar", type: "critical", phase: 2, footnote: 3 },
+            { tValue: -38, description: "Aanlevering stukken voorportaal (CFL) - maandag 12:00 + DG-paraaf", type: "critical", phase: 3, footnote: 2 },
+            { tValue: -31, description: "Aanlevering annotatie voorportaal (Via ASA/DBO)", type: "annotation", phase: 3, footnote: null },
+            { tValue: -31, description: "Bespreking in Voorportaal (CFL) - Dinsdag", type: "critical", phase: 3, footnote: 1 },
+            { tValue: -17, description: "Aanlevering stukken onderraad bij DBO (akkoord Stas)", type: "critical", phase: 4, footnote: null },
+            { tValue: -10, description: "Aanlevering stukken onderraad bij AZ", type: "critical", phase: 4, footnote: null },
+            { tValue: -3, description: "Aanlevering annotatie onderraad (Via ASA/DBO)", type: "annotation", phase: 4, footnote: null },
+            { tValue: -3, description: "Onderraad RFL (dinsdag) - Automatische agendering MR bij goedkeuring", type: "critical", phase: 4, footnote: null },
+            { tValue: 0, description: "MINISTERRAAD (vrijdag) - Agenda MVOI ter besluitvorming", type: "critical", phase: 5, footnote: null }
+        ];
+
+        const footnotes = {
+            1: "Twee weken extra tijd ingeschat voor discussie die voortvloeit uit voorportaal. Kan in theorie ook op T-17. Bij goedkeuring stukken meteen doorsturen naar RFL.",
+            2: "Zie stappenplan Voorportaal CFL - Rijksportaal",
+            3: "In overleg Carolien nu 3 weken marge om commentaar/discussie BO te verwerken (nogal ruim, hangt wel af van discussie). Daarnaast 1 week marge om door de lijn Marieke + Afke te krijgen na verwerken commentaar BO. NB. check t.z.t. de agenda van Afke en Marieke om voldoende marge over te houden voor paraaf en aanleveren voorportaal. Ze zouden op vlieghoogte moeten zijn n.a.v. eerdere BO stukken en Staf Stas.",
+            4: "Bestuurlijk overleg organiseren voordat het bij voorportaal ligt.",
+            5: "3 weken (min leestijd stas voor annotatie BO) om eventueel commentaar nieuwe stas te verwerken en bespreken."
+        };
+
+        const phaseNames = {
+            0: "Directe Acties",
+            1: "Voorbereiding",
+            2: "BO",
+            3: "Voorportaal",
+            4: "Onderraad",
+            5: "MR"
+        };
+
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDateDisplay(date) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Intl.DateTimeFormat('nl-NL', options).format(date);
+        }
+
+        function getDayName(date) {
+            const days = ['Zondag', 'Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag'];
+            return days[date.getDay()];
+        }
+
+        function calculateDateFromMR(mrDate, tValue) {
+            const targetDate = new Date(mrDate);
+            targetDate.setDate(targetDate.getDate() + tValue);
+            return targetDate;
+        }
+
+        function generatePreview() {
+            const mrDateInput = document.getElementById('mrDate').value;
+            const errorMsg = document.getElementById('errorMessage');
+            const successMsg = document.getElementById('successMessage');
+            const previewSection = document.getElementById('previewSection');
+            const previewBody = document.getElementById('previewBody');
+
+            errorMsg.style.display = 'none';
+            successMsg.style.display = 'none';
+
+            if (!mrDateInput) {
+                errorMsg.textContent = '❌ Voer alstublieft een MR-datum in.';
+                errorMsg.style.display = 'block';
+                previewSection.style.display = 'none';
+                return;
+            }
+
+            const mrDate = new Date(mrDateInput + 'T00:00:00');
+            
+            if (mrDate.getDay() !== 5) {
+                errorMsg.textContent = '⚠️ De MR-datum moet een vrijdag zijn (T=0).';
+                errorMsg.style.display = 'block';
+                previewSection.style.display = 'none';
+                return;
+            }
+
+            // Generate preview
+            const rows = [];
+            
+            timelineData.forEach((item) => {
+                const targetDate = calculateDateFromMR(mrDate, item.tValue);
+                const displayTValue = 'T' + (item.tValue < 0 ? item.tValue : '+' + item.tValue);
+
+                let type = 'Kritiek';
+                if (item.type === 'optional') type = 'Optioneel';
+                if (item.type === 'annotation') type = 'Annotatie';
+
+                rows.push({
+                    tValue: displayTValue,
+                    tValueNumeric: item.tValue,
+                    date: formatDateDisplay(targetDate),
+                    day: getDayName(targetDate),
+                    phase: phaseNames[item.phase],
+                    phaseNum: item.phase,
+                    type: type,
+                    description: item.description
+                });
+            });
+
+            // Sort by T-value
+            rows.sort((a, b) => b.tValueNumeric - a.tValueNumeric);
+
+            // Render preview
+            previewBody.innerHTML = rows.map(row => `
+                <tr>
+                    <td class="t-value">${row.tValue}</td>
+                    <td>${row.date}</td>
+                    <td>${row.day}</td>
+                    <td><span class="phase-badge phase-${row.phaseNum}">${row.phase}</span></td>
+                    <td><span class="tag tag-${row.type === 'Kritiek' ? 'critical' : row.type === 'Optioneel' ? 'optional' : 'annotation'}">${row.type}</span></td>
+                    <td>${row.description}</td>
+                </tr>
+            `).join('');
+
+            previewSection.style.display = 'block';
+            window.mrDate = mrDate;
+            window.timelineRows = rows;
+
+            successMsg.textContent = '✅ Preview gegenereerd! Klik op "📊 Excel Downloaden" om je bestand te creëren.';
+            successMsg.style.display = 'block';
+        }
+
+        function downloadExcel() {
+            if (!window.mrDate) {
+                document.getElementById('errorMessage').textContent = '❌ Genereer eerst een preview voordat je exporteert.';
+                document.getElementById('errorMessage').style.display = 'block';
+                return;
+            }
+
+            // Check if XLSX is available
+            if (typeof XLSX === 'undefined') {
+                document.getElementById('errorMessage').textContent = '❌ XLSX bibliotheek wordt geladen... Probeer over 2 seconden opnieuw.';
+                document.getElementById('errorMessage').style.display = 'block';
+                return;
+            }
+
+            try {
+                const workbook = XLSX.utils.book_new();
+                
+                // Planning sheet
+                const planningData = [
+                    ['MVOI Agenda - Planning'],
+                    ['MR-datum (T=0):', formatDateDisplay(window.mrDate)],
+                    ['Gegenereerd op:', new Date().toLocaleDateString('nl-NL')],
+                    [],
+                    ['T-waarde', 'Datum', 'Dag', 'Fase', 'Type', 'Activiteit']
+                ];
+
+                window.timelineRows.forEach(row => {
+                    planningData.push([
+                        row.tValue,
+                        row.date,
+                        row.day,
+                        row.phase,
+                        row.type,
+                        row.description
+                    ]);
+                });
+
+                const planningSheet = XLSX.utils.aoa_to_sheet(planningData);
+                planningSheet['!cols'] = [
+                    { wch: 12 },
+                    { wch: 20 },
+                    { wch: 12 },
+                    { wch: 15 },
+                    { wch: 12 },
+                    { wch: 50 }
+                ];
+
+                // Voetnoten sheet
+                const footnotesData = [
+                    ['VOETNOTEN EN OPMERKINGEN'],
+                    []
+                ];
+
+                Object.entries(footnotes).forEach(([num, text]) => {
+                    footnotesData.push([`[${num}]`, text]);
+                });
+
+                const footnotesSheet = XLSX.utils.aoa_to_sheet(footnotesData);
+                footnotesSheet['!cols'] = [
+                    { wch: 8 },
+                    { wch: 80 }
+                ];
+
+                XLSX.utils.book_append_sheet(workbook, planningSheet, 'Planning');
+                XLSX.utils.book_append_sheet(workbook, footnotesSheet, 'Voetnoten');
+                
+                const filename = `MVOI-Planning-${formatDate(window.mrDate)}.xlsx`;
+                XLSX.writeFile(workbook, filename);
+
+                document.getElementById('successMessage').textContent = '✅ Excel bestand gedownload! Bestand: ' + filename;
+                document.getElementById('successMessage').style.display = 'block';
+                document.getElementById('errorMessage').style.display = 'none';
+            } catch (error) {
+                console.error('Export error:', error);
+                document.getElementById('errorMessage').textContent = '❌ Fout bij Excel export: ' + error.message;
+                document.getElementById('errorMessage').style.display = 'block';
+            }
+        }
+
+        // Set default date
+        window.addEventListener('load', function() {
+            const today = new Date();
+            let nextFriday = new Date(today);
+            
+            while (nextFriday.getDay() !== 5) {
+                nextFriday.setDate(nextFriday.getDate() + 1);
+            }
+            
+            nextFriday.setDate(nextFriday.getDate() + 14);
+            
+            document.getElementById('mrDate').value = formatDate(nextFriday);
+        });
+    </script>
+</body>
+</html>
